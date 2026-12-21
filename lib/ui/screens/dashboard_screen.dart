@@ -80,9 +80,13 @@ class DashboardScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              provider.device?.platformName ?? "BMS",
-                              style: AppTheme.title2Style(context),
+                            Expanded(
+                              child: Text(
+                                provider.device?.platformName ?? "BMS",
+                                style: AppTheme.title2Style(context),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                             Row(
                               children: [
