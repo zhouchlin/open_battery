@@ -86,7 +86,7 @@ class _ScanScreenState extends State<ScanScreen>
                 stream: FlutterBluePlus.scanResults,
                 initialData: const [],
                 builder: (context, snapshot) {
-                  final results = snapshot.data ?? [];
+                  final results = _prioritize(snapshot.data ?? []);
 
                   if (results.isEmpty) {
                     return Center(
@@ -172,6 +172,27 @@ class _ScanScreenState extends State<ScanScreen>
         ),
       ),
     );
+  }
+
+  List<ScanResult> _prioritize(List<ScanResult> results) {
+    int score(ScanResult r) {
+      final adv = r.advertisementData;
+      final advertisesFf00 = adv.serviceUuids.any(
+            (u) => u.toString().toLowerCase().contains('ff00'),
+          ) ||
+          adv.serviceData.keys.any(
+            (u) => u.toString().toLowerCase().contains('ff00'),
+          );
+      return advertisesFf00 ? 0 : 1;
+    }
+
+    final sorted = [...results];
+    sorted.sort((a, b) {
+      final byScore = score(a).compareTo(score(b));
+      if (byScore != 0) return byScore;
+      return b.rssi.compareTo(a.rssi);
+    });
+    return sorted;
   }
 
   Widget _buildScanIndicator(BuildContext context) {

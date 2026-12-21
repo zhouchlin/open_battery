@@ -58,7 +58,6 @@ class BleService {
       }
 
       await FlutterBluePlus.startScan(
-        withServices: [Guid(serviceUuid)],
         timeout: const Duration(seconds: 10),
       );
     } catch (e) {
@@ -76,7 +75,11 @@ class BleService {
 
     _authStatusController.add(false);
 
-    await device.connect(license: License.nonprofit, autoConnect: false);
+    await device.connect(
+      license: License.nonprofit,
+      autoConnect: false,
+      timeout: const Duration(seconds: 10),
+    );
 
     List<BluetoothService> services = await device.discoverServices();
     for (var service in services) {
@@ -86,9 +89,6 @@ class BleService {
           if (c.uuid == Guid(rxCharUuid) ||
               c.uuid.toString().contains("ff01")) {
             _rxCharacteristic = c;
-            if (c.properties.notify) {
-              await c.setNotifyValue(true);
-            }
           }
           if (c.uuid == Guid(txCharUuid) ||
               c.uuid.toString().contains("ff02")) {
@@ -102,18 +102,19 @@ class BleService {
       throw Exception("Required characteristics not found");
     }
 
-    // Listen to notifications
+    // Listen BEFORE subscribing so the first packet pushed by the BMS is not lost
     _notificationSubscription = _rxCharacteristic!.onValueReceived.listen((
       data,
     ) {
       _handleIncomingData(data);
     });
-
-    // Skip authentication - this BMS doesn't respond to auth packets
-    debugPrint("⚠️  Skipping authentication - BMS accepts direct commands");
-
-    // Small delay to ensure provider is subscribed
-    await Future.delayed(const Duration(milliseconds: 300));
+    if (_rxCharacteristic!.properties.notify) {
+      try {
+        await _rxCharacteristic!.setNotifyValue(true);
+      } catch (e) {
+        debugPrint("BleService: setNotifyValue failed: $e");
+      }
+    }
 
     debugPrint("📡 Marking as authenticated");
     _authStatusController.add(true);

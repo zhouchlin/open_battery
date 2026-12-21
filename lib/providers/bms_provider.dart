@@ -121,8 +121,8 @@ class BmsProvider extends ChangeNotifier {
   void _startPolling() {
     debugPrint("Provider: Starting polling...");
     _pollingTimer?.cancel();
-    // Poll every 5 seconds by re-requesting data
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
+    // Poll every 2 seconds by re-requesting data
+    _pollingTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
       await _requestInitialData();
     });
 
