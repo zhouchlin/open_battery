@@ -24,7 +24,7 @@ class OpenBattery extends StatelessWidget {
     return MultiProvider(
       providers: [ChangeNotifierProvider(create: (_) => BmsProvider())],
       child: MaterialApp(
-        title: 'Open Battery',
+        title: 'batter',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,

@@ -18,8 +18,6 @@ class CellsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-
     return Scaffold(
       backgroundColor: AppTheme.getBackground(context),
       body: SafeArea(
@@ -129,161 +127,72 @@ class CellsScreen extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // Grid
+                // Grid (6 x 4 compact layout for 24 cells)
                 Expanded(
                   child: GridView.builder(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: 12,
+                      vertical: 4,
                     ),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          childAspectRatio: 0.85,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
+                          crossAxisCount: 6,
+                          childAspectRatio: 1.05,
+                          crossAxisSpacing: 6,
+                          mainAxisSpacing: 6,
                         ),
                     itemCount: math.max(
-                      4,
+                      24,
                       cells?.voltages.length ?? 0,
-                    ), // Minimum 4 cells
+                    ), // 6 x 4 grid for 24 cells
                     itemBuilder: (context, index) {
-                      // Check if we have real data for this index
-                      if (cells != null && index < cells.voltages.length) {
-                        final voltage = cells.voltages[index];
-                        // Color grading for voltage
-                        Color barColor = AppTheme.getSuccess(context);
+                      final hasData =
+                          cells != null && index < cells.voltages.length;
+                      final voltage = hasData ? cells.voltages[index] : null;
+
+                      Color voltageColor = AppTheme.getTextPrimary(context);
+                      if (voltage != null) {
                         if (voltage < 3.0) {
-                          barColor = AppTheme.getError(context);
+                          voltageColor = AppTheme.getError(context);
                         } else if (voltage > 4.15) {
-                          barColor = AppTheme.getWarning(context);
+                          voltageColor = AppTheme.getWarning(context);
                         }
-
-                        // Normalize for visual bar
-                        double normalized = (voltage - 2.8) / (4.2 - 2.8);
-                        normalized = normalized.clamp(0.0, 1.0);
-
-                        return GlassContainer(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Header
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "#${index + 1}",
-                                    style: AppTheme.labelStyle(context)
-                                        .copyWith(
-                                          color: AppTheme.getTextSecondary(
-                                            context,
-                                          ),
-                                          fontSize: 10,
-                                        ),
-                                  ),
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: barColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Voltage
-                              Center(
-                                child: Text(
-                                  voltage.toStringAsFixed(3),
-                                  style: AppTheme.headlineStyle(context)
-                                      .copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                              // Bar
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(2),
-                                child: LinearProgressIndicator(
-                                  value: normalized,
-                                  backgroundColor: isDark
-                                      ? Colors.white10
-                                      : Colors.black12,
-                                  valueColor: AlwaysStoppedAnimation(barColor),
-                                  minHeight: 4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
                       } else {
-                        // Placeholder Cell
-                        return GlassContainer(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Header
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "#${index + 1}",
-                                    style: AppTheme.labelStyle(context)
-                                        .copyWith(
-                                          color: AppTheme.getTextSecondary(
-                                            context,
-                                          ).withValues(alpha: 0.3),
-                                          fontSize: 10,
-                                        ),
-                                  ),
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? Colors.white10
-                                          : Colors.black12,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Voltage Placeholder
-                              Center(
-                                child: Text(
-                                  "--",
-                                  style: AppTheme.headlineStyle(context)
-                                      .copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: isDark
-                                            ? Colors.white24
-                                            : Colors.black26,
-                                      ),
-                                ),
-                              ),
-                              // Empty Bar
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(2),
-                                child: LinearProgressIndicator(
-                                  value: 0,
-                                  backgroundColor: isDark
-                                      ? Colors.white10
-                                      : Colors.black12,
-                                  minHeight: 4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
+                        voltageColor = AppTheme.getTextSecondary(
+                          context,
+                        ).withValues(alpha: 0.4);
                       }
+
+                      return GlassContainer(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "#${index + 1}",
+                              style: AppTheme.labelStyle(context).copyWith(
+                                color: AppTheme.getTextSecondary(context)
+                                    .withValues(alpha: hasData ? 1.0 : 0.4),
+                                fontSize: 9,
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                voltage != null
+                                    ? voltage.toStringAsFixed(3)
+                                    : "--",
+                                style: AppTheme.headlineStyle(context).copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: voltageColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
                     },
                   ),
                 ),
